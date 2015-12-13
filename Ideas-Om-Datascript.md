@@ -93,13 +93,13 @@ result:
 {:db/id 2, :name "member 2", :campaigns [{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]}
 ```
 
-## Case 3: using a one to one reference to a list entity that describes a list by `:dt/type`.
+## Case 3: using a one to one reference to a special key or list entity that describes a list by `:dt/type`.
 
 om query:
 ```clojure
 ([:db/id :name {:campaignList [:db/id :campaign/name]}] {:db/id 3})
 ```
-This one requires special handling due to the layer of abstraction of the list entity.  Since we know that campaignList is a list key, we can remove it from the member query:
+This one requires special handling due to the layer of abstraction of the type list.  Since we know ahead of time that `:campaignList` is a list key, we can remove it from the member query:
 ```clojure
 (d/pull @c [:db/id :name] 3)
 ```
@@ -125,4 +125,40 @@ And finally we merge the list into the member entity:
 {:db/id 3, :name "member 3", :campaignList [{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]}
 ```
 
+We can keep a map of list keys to entity types or do a db lookup for the type on the fly.   
+```clojure
+(def list-keys (atom {:campaignList :dt/campaign}))
+```
 
+We can use a query to generate the list contents:
+
+```clojure
+(defn get-type-list
+  "params:
+     `db` - a datascript database
+     `type` - a :dt/type attribute value for a set of entities
+     `subquery` - a pull subquery for the items' attributes
+   returns: a vector of its items
+   example:
+      entities: [{:dt/type :dt/atype :a/start :no/where}
+                 {:dt/type :dt/atype :a/goal :now/here}]
+           use: (get-type-list :dt/atype '[*])
+        return: [{:db/id 1 :dt/type :dt/atype :a/start :no/where}
+                 {:db/id 2 :dt/type :dt/atype :a/goal :now/here}]"
+  [db type subquery]
+  ; Datascript supports Datomic's dynamic `subquery` inside of a query's pull
+  ; function, but the syntax is `?subquery` instead of `subquery`.
+  ; Example: (d/q '[:find [(pull ?e ?subquery) ...]
+  ;                 :in $ ?a ?subquery
+  ;                 :where [?e ?a]]
+  ;            db :list/one '[{:list/one [*]}])
+  (let [subquery (or subquery '[*])
+        _ (debug "get-type-list type" type "query" subquery)
+        result (d/q '[:find [(pull ?e ?qry) ...]
+                      :in $ ?a ?qry
+                      :where [?e :dt/type ?a]] db type subquery)
+        ;_ (debug "get-type-list result" result)
+        ;result (-> result first type)
+        ]
+    result))
+``` 
