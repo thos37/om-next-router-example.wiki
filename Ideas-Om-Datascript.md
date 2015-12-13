@@ -41,7 +41,7 @@ we'd get back:
  {:id 5 :attr2 "attr5"}
  {:id 3 :attr3 "attr3"}]
 ```
-The returned shape is exactly the same form and order that we requested, and is already normalized.  There's no need to tree->db db->tree multiple times, fan out to separate datomic query parsers.  Just run them all from one handler, maybe even in parallel.  The requested data is in almost exactly the same form as in the server DB, with just some possible pruning of attributes, so the server doesn't have to do much.  Once the datoms are on the client, we can easily assemble the nested tree for the virtual DOM, while storing everything flat in the datom db.  Every join is normalized, so path optimization is automatic, and optimistic updates just deal in individual datoms. Every UI component automatically has an Ident based on :db/id.
+The returned shape is exactly the same form and order that we requested, and is already normalized.  There's no need to tree->db or db->tree on the server or fan out to separate datomic query parsers.  Just run them all from one handler, maybe even in parallel.  The requested data is in almost exactly the same form as in the server DB, with just some possible pruning of attributes, so the server doesn't have to do much.  Once the datoms are on the client, we can easily assemble the nested tree for the virtual DOM, while storing everything flat in the datom db.  Every UI component automatically has an Ident based on :db/id.  Every join is normalized, path optimization is automatic, and optimistic updates just deal in individual datoms. 
 
 ## Given:
 
@@ -125,6 +125,5 @@ And finally we merge the list into the member entity:
 
 {:db/id 3, :name "member 3", :campaignList [{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]}
 ```
-
 
 
