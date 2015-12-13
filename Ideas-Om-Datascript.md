@@ -1,5 +1,31 @@
 # Om -> Datascript
 
+What if we just jump all the way to a datom store on both the client and the server?  What follows is an exercise on my part in thinking this out loud:
+
+Since every join is really a link (either to one or many), a nested hierarchical query like:
+```clojure
+[:id :attr1 {:ref2 [:attr2 {:ref3 [:attr3]}]}]
+```
+can also be described (pseudo-code) in a vector of maps like:
+```clojure
+[{[:id ?root] [:attr1 {:ref2 ?ref2}]}
+ {[:id ?ref2] [:attr2 {:ref3 ?ref3}]}
+ {[:id ?ref3] [:attr3]}]
+```
+If the data in the db looks like:
+```clojure
+[{:id 1 :attr1 "val1" :ref2 2 :some/other :data}
+ {:id 2 :attr2 "val2" :ref3 3 :more :attrs :and "more"}
+ {:id 3 :attr3 "val3"}]
+```
+we'd get back:
+```clojure
+[{:id 1 :attr1 "attr1" :ref2 2}
+ {:id 2 :attr2 "attr2" :ref3 3}
+ {:id 3 :attr3 "attr3"}]
+```
+which is in exactly the same form and order that we requested, and is already normalized.  It's also in almost exactly the same form as in the server DB, just with some pruning of attributes, so the server didn't have to do much.  We can easily reassemble the nested tree, while keeping track of the :ids behind the join keys for delta updates.
+
 ## Given:
 
 ```clojure
