@@ -54,17 +54,17 @@ The returned shape is exactly the same form and order that we requested, and is 
           :campaigns {:db/valueType :db.type/ref 
                       :db/cardinality :db.cardinality/many}}))
 
-(d/transact! c [{:db/id 21 :dt/type :dt/campaign :campaign/name "campaign 1"}
-                {:db/id 22 :dt/type :dt/campaign :campaign/name "campaign 2"}
-                {:db/id 23 :dt/type :dt/campaign :campaign/name "campaign 3"}
+(d/transact! c [{:db/id 21, :dt/type :dt/campaign, :campaign/name "campaign 1"}
+                {:db/id 22, :dt/type :dt/campaign, :campaign/name "campaign 2"}
+                {:db/id 23, :dt/type :dt/campaign, :campaign/name "campaign 3"}
                 
-                {:db/id 31  :db/ident :campaign/list 
-                 :dt/type :dt/list :list/type :dt/campaign}
+                {:db/id 31, :db/ident :campaign/list 
+                 :dt/type :dt/list, :list/type :dt/campaign}
 
-                {:db/id 1 :name "member 1" :campaign 21}
-                {:db/id 2 :name "member 2" :campaigns [21 22 23]}
-                {:db/id 3 :name "member 3" :campaignList 31}
-                {:db/id 4 :name "member 4" 
+                {:db/id 1, :name "member 1", :campaign 21}
+                {:db/id 2, :name "member 2", :campaigns [21 22 23]}
+                {:db/id 3, :name "member 3", :campaignList 31}
+                {:db/id 4, :name "member 4", 
                  :campaignList [:db/ident :campaign/list]}])
 ```
 
