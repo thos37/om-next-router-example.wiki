@@ -90,7 +90,11 @@ db query (unchanged):
 ```
 result:
 ```clojure
-{:db/id 2, :name "member 2", :campaigns [{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]}
+{:db/id 2, :name "member 2", 
+ :campaigns [
+   {:db/id 21, :campaign/name "campaign 1"} 
+   {:db/id 22, :campaign/name "campaign 2"} 
+   {:db/id 23, :campaign/name "campaign 3"}]}
 ```
 
 ## Case 3: using a one to one reference to a special key or list entity that describes a list by `:dt/type`.
@@ -110,11 +114,14 @@ result:
 
 Then we get the list of campaigns:
 ```clojure
-(d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] :where [?e :dt/type :dt/campaign]] @c)
+(d/q '[:find [(pull ?e [:db/id :campaign/name]) ...] 
+       :where [?e :dt/type :dt/campaign]] @c)
 ```
 result:
 ```clojure
-[{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]
+[{:db/id 21, :campaign/name "campaign 1"} 
+ {:db/id 22, :campaign/name "campaign 2"} 
+ {:db/id 23, :campaign/name "campaign 3"}]
 ```
 
 And finally we merge the list into the member entity:
@@ -122,7 +129,11 @@ And finally we merge the list into the member entity:
 ```clojure 
 (merge member3 {:campaignList campaignList})
 
-{:db/id 3, :name "member 3", :campaignList [{:db/id 21, :campaign/name "campaign 1"} {:db/id 22, :campaign/name "campaign 2"} {:db/id 23, :campaign/name "campaign 3"}]}
+{:db/id 3, :name "member 3", 
+ :campaignList [
+   {:db/id 21, :campaign/name "campaign 1"} 
+   {:db/id 22, :campaign/name "campaign 2"} 
+   {:db/id 23, :campaign/name "campaign 3"}]}
 ```
 
 We can keep a map of list keys to entity types or do a db lookup for the type on the fly.   
