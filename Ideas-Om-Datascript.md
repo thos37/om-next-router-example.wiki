@@ -1,12 +1,12 @@
 # Om -> Datascript
 
-What if we just jump all the way to a datom store on both the client and the server?  What follows is an exercise on my part in thinking this out loud:
+What if we have a datom store on both the client and the server?  What follows is an exercise on my part in thinking this out loud:
 
 Since every join is really a link (either to one or many), a nested hierarchical query like:
 ```clojure
 [:id :attr1 {:ref2 [:attr2 {:ref3 [:attr3]}]}]
 ```
-can also be described (pseudo-code) in a vector of maps like:
+can also be described in pseudo-code with a vector of maps like:
 ```clojure
 [{[:id ?root] [:attr1 {:ref2 ?ref2}]}
  {[:id ?ref2] [:attr2 {:ref3 ?ref3}]}
@@ -24,7 +24,24 @@ we'd get back:
  {:id 2 :attr2 "attr2" :ref3 3}
  {:id 3 :attr3 "attr3"}]
 ```
-which is in exactly the same form and order that we requested, and is already normalized.  It's also in almost exactly the same form as in the server DB, just with some pruning of attributes, so the server didn't have to do much.  We can easily reassemble the nested tree, while keeping track of the :ids behind the join keys for delta updates.
+If the data in the db looks like:
+```clojure
+[{:id 1 :attr1 "val1" :ref2 [2 4 5] :some/other :data}
+ {:id 2 :attr2 "val2" :ref3 3 :more :attrs :and "more"}
+ {:id 3 :attr3 "val3"}
+ {:id 4 :attr2 "val4" :ref8 8 :more :attrs :and "more"}
+ {:id 5 :attr2 "val5" :more :attrs :and "more"}
+]
+```
+we'd get back:
+```clojure
+[{:id 1 :attr1 "attr1" :ref2 [2 4 5]}
+ {:id 2 :attr2 "attr2" :ref3 3}
+ {:id 4 :attr2 "attr4"}
+ {:id 5 :attr2 "attr5"}
+ {:id 3 :attr3 "attr3"}]
+```
+The returned shape is exactly the same form and order that we requested, and is already normalized.  There's no need to fan out to separate datomic query parsers, just run them all from one handler, maybe even in parallel.  The requested data is in almost exactly the same form as in the server DB, with just some possible pruning of attributes, so the server doesn't have to do much.  Once the datoms are on the client, we can easily assemble the nested tree for the virtual DOM, while storing everything flat in the datom db.  Every join is normalized, so path optimization is automatic, and optimistic updates just deal in individual datoms. 
 
 ## Given:
 
