@@ -30,8 +30,7 @@ If the data in the db looks like:
  {:id 2 :attr2 "val2" :ref3 3 :more :attrs :and "more"}
  {:id 3 :attr3 "val3"}
  {:id 4 :attr2 "val4" :ref8 8 :more :attrs :and "more"}
- {:id 5 :attr2 "val5" :more :attrs :and "more"}
-]
+ {:id 5 :attr2 "val5" :more :attrs :and "more"}]
 ```
 we'd get back:
 ```clojure
